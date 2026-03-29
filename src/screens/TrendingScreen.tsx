@@ -1,17 +1,26 @@
-import { useCallback } from "react";
-import { Text, View } from "react-native";
-import trendingData from '../data/trending.json';
+import { useCallback, useEffect, useState } from "react";
+import { Text, View, ActivityIndicator } from "react-native";
 import { PodcastCard } from "../components/PodcastCard";
-import { Carousel, getSelectedItemOffset } from '@amazon-devices/vega-carousel';
-
-const items = trendingData.feeds;
+import { Carousel } from '@amazon-devices/vega-carousel';
+import { fetchTrending } from '../api/podcastIndex';
+import { Feed } from '@/types';
 
 export default function TrendingScreen() {
-    const getItem = useCallback((index: number) => {
-        return index >= 0 && index < items.length ? items[index] : undefined;
+    const [items, setItems] = useState<Feed[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        fetchTrending()
+            .then((data) => setItems(data.feeds))
+            .catch((e) => console.error('Failed to fetch trending:', e))
+            .finally(() => setLoading(false));
     }, []);
 
-    const getItemCount = useCallback(() => items.length, []);
+    const getItem = useCallback((index: number) => {
+        return index >= 0 && index < items.length ? items[index] : undefined;
+    }, [items]);
+
+    const getItemCount = useCallback(() => items.length, [items]);
 
     const focusedItemScaleFactor = 1.0;
     const getSelectedItemOffset = (info: any) => {
@@ -20,6 +29,14 @@ export default function TrendingScreen() {
             height: focusedItemScaleFactor
         };
     };
+
+    if (loading) {
+        return (
+            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+                <ActivityIndicator size="large" color="#ffffff" />
+            </View>
+        );
+    }
 
     return (
         <View style={{ padding: 40, gap: 20 }}>

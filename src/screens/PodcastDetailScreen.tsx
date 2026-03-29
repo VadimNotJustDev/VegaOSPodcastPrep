@@ -1,11 +1,9 @@
-import { useCallback } from 'react';
-import { View, Text, Image, Pressable, StyleSheet } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { View, Text, Image, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
 import { useNavigation } from '@amazon-devices/react-navigation__native';
 import { Carousel } from '@amazon-devices/vega-carousel';
 import { Feed, Episode } from '@/types';
-import episodesData from '../data/episodes.json';
-
-const episodes: Episode[] = episodesData.items;
+import { fetchEpisodesByFeedId } from '../api/podcastIndex';
 
 function formatDuration(seconds: number | null): string {
     if (!seconds) return '';
@@ -16,12 +14,21 @@ function formatDuration(seconds: number | null): string {
 export default function PodcastDetailScreen({ route }: any) {
     const navigation = useNavigation<any>();
     const podcast: Feed = route.params.podcast;
+    const [episodes, setEpisodes] = useState<Episode[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        fetchEpisodesByFeedId(String(podcast.id))
+            .then((data) => setEpisodes(data.items))
+            .catch((e) => console.error('Failed to fetch episodes:', e))
+            .finally(() => setLoading(false));
+    }, [podcast.id]);
 
     const getItem = useCallback((index: number) => {
         return index >= 0 && index < episodes.length ? episodes[index] : undefined;
-    }, []);
+    }, [episodes]);
 
-    const getItemCount = useCallback(() => episodes.length, []);
+    const getItemCount = useCallback(() => episodes.length, [episodes]);
 
     return (
         <View style={styles.container}>
@@ -42,7 +49,9 @@ export default function PodcastDetailScreen({ route }: any) {
                 </View>
             </View>
             <Text style={styles.sectionTitle}>Episodes</Text>
-            <Carousel
+            {loading ? (
+                <ActivityIndicator size="large" color="#ffffff" style={{ marginTop: 20 }} />
+            ) : <Carousel
                 dataAdapter={{
                     getItem,
                     getItemCount,
@@ -75,7 +84,7 @@ export default function PodcastDetailScreen({ route }: any) {
                     borderWidth: 2,
                     borderRadius: 8,
                 }}
-            />
+            />}
         </View>
     );
 }
