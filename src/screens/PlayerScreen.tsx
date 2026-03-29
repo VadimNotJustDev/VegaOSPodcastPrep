@@ -23,13 +23,15 @@ export default function PlayerScreen({ route }: any) {
     const artwork = episode.feedImage || episode.image;
 
     const videoPlayer = useRef<VideoPlayer | null>(new VideoPlayer());
+    const initialized = useRef(false);
     const [isPlaying, setIsPlaying] = useState(false);
     const [currentTime, setCurrentTime] = useState(0);
     const [duration, setDuration] = useState(episode.duration || 0);
 
     const onSurfaceViewCreated = useCallback(async (surfaceHandle: string) => {
         const player = videoPlayer.current;
-        if (!player) return;
+        if (!player || initialized.current) return;
+        initialized.current = true;
 
         await player.initialize();
         player.setSurfaceHandle(surfaceHandle);
@@ -44,6 +46,14 @@ export default function PlayerScreen({ route }: any) {
             setCurrentTime(player.currentTime);
         });
 
+        player.addEventListener('play', () => {
+            setIsPlaying(true);
+        });
+
+        player.addEventListener('pause', () => {
+            setIsPlaying(false);
+        });
+
         player.addEventListener('ended', () => {
             setIsPlaying(false);
         });
@@ -52,11 +62,8 @@ export default function PlayerScreen({ route }: any) {
             console.error('Player error:', e);
         });
 
-        player.autoplay = true;
-
         player.src = episode.enclosureUrl;
-
-        setIsPlaying(true);
+        player.play();
     }, []);
 
     const onSurfaceViewDestroyed = useCallback(async (surfaceHandle: string) => {
@@ -74,10 +81,8 @@ export default function PlayerScreen({ route }: any) {
 
         if (player.paused) {
             player.play();
-            setIsPlaying(true);
         } else {
             player.pause();
-            setIsPlaying(false);
         }
     }, []);
 
