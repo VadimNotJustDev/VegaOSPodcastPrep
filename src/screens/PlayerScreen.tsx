@@ -2,6 +2,7 @@ import { useRef, useState, useCallback } from 'react';
 import { View, Text, Image, Pressable, StyleSheet } from 'react-native';
 import { VideoPlayer, KeplerVideoSurfaceView } from '@amazon-devices/react-native-w3cmedia';
 import { Episode } from '@/types';
+import { SeekBar } from '@amazon-devices/kepler-ui-components';
 
 const SKIP_SECONDS = 15;
 
@@ -92,7 +93,11 @@ export default function PlayerScreen({ route }: any) {
         player.currentTime = Math.min(player.duration || 0, player.currentTime + SKIP_SECONDS);
     }, []);
 
-    const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
+    const onSeekChange = useCallback((value: number) => {
+        const player = videoPlayer.current;
+        if (!player) return;
+        player.currentTime = value;
+    }, []);
 
     return (
         <View style={styles.screen}>
@@ -120,12 +125,15 @@ export default function PlayerScreen({ route }: any) {
                         <Text style={styles.subtitle}>{episode.datePublishedPretty}</Text>
                     </View>
 
-                    {/* Progress */}
-                    <View style={styles.progressSection}>
-                        <View style={styles.progressBar}>
-                            <View style={[styles.progressFill, { width: `${progressPercent}%` }]} />
-                            <View style={[styles.progressThumb, { left: `${progressPercent}%` }]} />
-                        </View>
+                    {/* SeekBar */}
+                    <View style={styles.seekSection}>
+                        <SeekBar
+                            currentValue={currentTime}
+                            totalValue={duration}
+                            currentValueIndicatorColor="#e50914"
+                            barTrackColor="rgba(255, 255, 255, 0.2)"
+                            onValueChange={onSeekChange}
+                        />
                         <View style={styles.timeRow}>
                             <Text style={styles.time}>{formatDuration(currentTime)}</Text>
                             <Text style={styles.time}>{formatDuration(duration)}</Text>
@@ -204,27 +212,8 @@ const styles = StyleSheet.create({
         fontSize: 18,
         color: 'rgba(255, 255, 255, 0.6)',
     },
-    progressSection: {
-        gap: 8,
-    },
-    progressBar: {
-        height: 6,
-        backgroundColor: 'rgba(255, 255, 255, 0.2)',
-        borderRadius: 3,
-    },
-    progressFill: {
-        height: '100%',
-        backgroundColor: '#e50914',
-        borderRadius: 3,
-    },
-    progressThumb: {
-        position: 'absolute',
-        top: -5,
-        width: 16,
-        height: 16,
-        borderRadius: 8,
-        backgroundColor: '#e50914',
-        marginLeft: -8,
+    seekSection: {
+        gap: 4,
     },
     timeRow: {
         flexDirection: 'row',
