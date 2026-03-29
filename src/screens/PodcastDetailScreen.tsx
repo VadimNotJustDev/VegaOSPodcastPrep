@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import { View, Text, Image, Pressable, StyleSheet } from 'react-native';
+import { useNavigation } from '@amazon-devices/react-navigation__native';
 import { Carousel } from '@amazon-devices/vega-carousel';
 import { Feed, Episode } from '@/types';
 import episodesData from '../data/episodes.json';
@@ -13,6 +14,7 @@ function formatDuration(seconds: number | null): string {
 }
 
 export default function PodcastDetailScreen({ route }: any) {
+    const navigation = useNavigation<any>();
     const podcast: Feed = route.params.podcast;
 
     const getItem = useCallback((index: number) => {
@@ -48,7 +50,10 @@ export default function PodcastDetailScreen({ route }: any) {
                     notifyDataError: () => false,
                 }}
                 renderItem={({ item }: { item: Episode }) => (
-                    <Pressable style={styles.episodeRow}>
+                    <Pressable
+                        style={styles.episodeRow}
+                        onPress={() => navigation.navigate('Player', { episode: item })}
+                    >
                         <View style={styles.episodeInfo}>
                             <Text style={styles.episodeTitle} numberOfLines={1}>
                                 {item.title}

@@ -52,10 +52,10 @@ export interface Episode {
     season: number | null;
     image: string;
     feedItunesId: number | null;
+    feedItunesType: string;
     feedUrl: string;
     feedImage: string;
     feedId: number;
-    feedTitle: string;
     podcastGuid: string;
     feedLanguage: string;
     feedDead: number;

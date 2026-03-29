@@ -3,6 +3,7 @@ import { NavigationContainer, DarkTheme } from '@amazon-devices/react-navigation
 import { createNativeStackNavigator } from '@amazon-devices/react-navigation__native-stack';
 import TrendingScreen from './screens/TrendingScreen';
 import PodcastDetailScreen from './screens/PodcastDetailScreen';
+import PlayerScreen from './screens/PlayerScreen';
 
 enableScreens();
 enableFreeze();
@@ -19,6 +20,7 @@ export const App = () => {
       >
         <Stack.Screen name="Trending" component={TrendingScreen} />
         <Stack.Screen name="PodcastDetail" component={PodcastDetailScreen} />
+        <Stack.Screen name="Player" component={PlayerScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );
