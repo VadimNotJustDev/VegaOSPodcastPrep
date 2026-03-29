@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
-import { Text, View, ActivityIndicator } from "react-native";
+import { Text, View, ActivityIndicator, Pressable, StyleSheet } from "react-native";
+import { useNavigation } from '@amazon-devices/react-navigation__native';
 import { PodcastCard } from "../components/PodcastCard";
 import { Carousel } from '@amazon-devices/vega-carousel';
 import { fetchTrending } from '../api/podcastIndex';
 import { Feed } from '@/types';
 
 export default function TrendingScreen() {
+    const navigation = useNavigation<any>();
     const [items, setItems] = useState<Feed[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -40,7 +42,15 @@ export default function TrendingScreen() {
 
     return (
         <View style={{ padding: 40, gap: 20 }}>
-            <Text style={{ fontSize: 64, color: 'white', fontWeight: 'bold' }}>Trending</Text>
+            <View style={styles.header}>
+                <Text style={styles.heading}>Trending</Text>
+                <Pressable
+                    style={styles.searchButton}
+                    onPress={() => navigation.navigate('Search')}
+                >
+                    <Text style={styles.searchButtonText}>Search</Text>
+                </Pressable>
+            </View>
             <Carousel
                 dataAdapter={{
                     getItem,
@@ -73,3 +83,29 @@ export default function TrendingScreen() {
         </View>
     )
 }
+
+const styles = StyleSheet.create({
+    header: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+    },
+    heading: {
+        fontSize: 64,
+        color: 'white',
+        fontWeight: 'bold',
+    },
+    searchButton: {
+        paddingHorizontal: 28,
+        paddingVertical: 14,
+        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+        borderRadius: 12,
+        borderWidth: 2,
+        borderColor: 'rgba(255, 255, 255, 0.2)',
+    },
+    searchButtonText: {
+        fontSize: 20,
+        fontWeight: '600',
+        color: '#ffffff',
+    },
+});

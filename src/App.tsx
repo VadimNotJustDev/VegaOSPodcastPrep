@@ -4,6 +4,7 @@ import { createNativeStackNavigator } from '@amazon-devices/react-navigation__na
 import TrendingScreen from './screens/TrendingScreen';
 import PodcastDetailScreen from './screens/PodcastDetailScreen';
 import PlayerScreen from './screens/PlayerScreen';
+import SearchScreen from './screens/SearchScreen';
 
 enableScreens();
 enableFreeze();
@@ -19,6 +20,7 @@ export const App = () => {
         }}
       >
         <Stack.Screen name="Trending" component={TrendingScreen} />
+        <Stack.Screen name="Search" component={SearchScreen} />
         <Stack.Screen name="PodcastDetail" component={PodcastDetailScreen} />
         <Stack.Screen name="Player" component={PlayerScreen} />
       </Stack.Navigator>
