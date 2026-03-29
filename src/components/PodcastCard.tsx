@@ -1,4 +1,5 @@
 import { View, Text, Image, Pressable, StyleSheet } from 'react-native'
+import { useNavigation } from '@amazon-devices/react-navigation__native'
 import { Feed } from '@/types'
 
 interface PodcastCardProps {
@@ -6,9 +7,13 @@ interface PodcastCardProps {
 }
 
 export function PodcastCard({ podcast }: PodcastCardProps) {
+    const navigation = useNavigation<any>();
+
     return (
-        // <Link href={`/home/${podcast.id}`} asChild>
-        <Pressable style={styles.container}>
+        <Pressable
+            style={styles.container}
+            onPress={() => navigation.navigate('PodcastDetail', { podcast })}
+        >
             <Image
                 style={styles.image}
                 source={{ uri: podcast.artwork || podcast.image }}
@@ -22,7 +27,6 @@ export function PodcastCard({ podcast }: PodcastCardProps) {
                 </Text>
             </View>
         </Pressable>
-        // </Link>
     )
 }
 
