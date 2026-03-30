@@ -1,13 +1,13 @@
 schema-version = 1
 
 [package]
-title = "Basic UI React Native Application for project vegahelloworld"
+title = "nJ Podcat"
 version = "0.1.0"
-id = "com.amazondeveloper.vegahelloworld"
+id = "app.notjust.njpodcat"
 
 [components]
 [[components.interactive]]
-id = "com.amazondeveloper.vegahelloworld.main"
+id = "app.notjust.njpodcat.main"
 runtime-module = "/com.amazon.kepler.keplerscript.runtime.loader_2@IKeplerScript_2_0"
 launch-type = "singleton"
 categories = ["com.amazon.category.main"]

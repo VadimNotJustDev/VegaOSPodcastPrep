@@ -1,5 +1,5 @@
 {
   "//": "The declared app name must follow this pattern to be KRL-compatible",
-  "name": "com.amazondeveloper.vegahelloworld.main",
-  "displayName": "VegaHelloWorld"
+  "name": "app.notjust.njpodcat.main",
+  "displayName": "nJ Podcat"
 }
