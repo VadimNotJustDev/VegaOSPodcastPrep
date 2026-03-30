@@ -4,6 +4,7 @@ import { useNavigation } from '@amazon-devices/react-navigation__native';
 import { Carousel } from '@amazon-devices/vega-carousel';
 import { Feed, Episode } from '@/types';
 import { fetchEpisodesByFeedId } from '../api/podcastIndex';
+import { useFavorites } from '../store/favorites';
 
 function formatDuration(seconds: number | null): string {
     if (!seconds) return '';
@@ -16,6 +17,8 @@ export default function PodcastDetailScreen({ route }: any) {
     const podcast: Feed = route.params.podcast;
     const [episodes, setEpisodes] = useState<Episode[]>([]);
     const [loading, setLoading] = useState(true);
+    const { toggle, isFavorite } = useFavorites();
+    const favorited = isFavorite(podcast.id);
 
     useEffect(() => {
         fetchEpisodesByFeedId(String(podcast.id))
@@ -46,6 +49,14 @@ export default function PodcastDetailScreen({ route }: any) {
                     <Text style={styles.meta}>
                         {podcast.episodeCount} episodes · {podcast.language.toUpperCase()}
                     </Text>
+                    <Pressable
+                        style={[styles.favoriteButton, favorited && styles.favoriteButtonActive]}
+                        onPress={() => toggle(podcast)}
+                    >
+                        <Text style={styles.favoriteButtonText}>
+                            {favorited ? 'Remove from Favorites' : 'Add to Favorites'}
+                        </Text>
+                    </Pressable>
                 </View>
             </View>
             <Text style={styles.sectionTitle}>Episodes</Text>
@@ -125,6 +136,24 @@ const styles = StyleSheet.create({
     meta: {
         fontSize: 14,
         color: '#6b7280',
+    },
+    favoriteButton: {
+        paddingHorizontal: 20,
+        paddingVertical: 10,
+        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+        borderRadius: 8,
+        borderWidth: 2,
+        borderColor: 'rgba(255, 255, 255, 0.2)',
+        alignSelf: 'flex-start',
+    },
+    favoriteButtonActive: {
+        backgroundColor: '#e50914',
+        borderColor: '#e50914',
+    },
+    favoriteButtonText: {
+        fontSize: 14,
+        fontWeight: '600',
+        color: '#ffffff',
     },
     sectionTitle: {
         fontSize: 22,
